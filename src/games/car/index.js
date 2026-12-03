@@ -9,13 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
-import { bindSwipe } from '../../shared/ui.js';
 import {
   CAR_HEIGHT,
   CAR_WIDTH,
@@ -39,7 +37,6 @@ export class CarScene extends Phaser.Scene {
     this.elapsedSec = 0;
     this.spawnAcc = 0;
     this.alive = true;
-    this.unbindSwipe = null;
 
     this.generateTextures();
 
@@ -61,8 +58,6 @@ export class CarScene extends Phaser.Scene {
     this.setupInputs();
     this.hooks.onScore?.(0);
     this.hooks.onStats?.('VELOCIDAD', '110 km/h');
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
   }
 
   generateTextures() {
@@ -125,22 +120,34 @@ export class CarScene extends Phaser.Scene {
       else if (k === 'arrowright' || k === 'd') this.shiftLane(1);
     });
 
+    let downX = null;
+    let downY = null;
+
     this.input.on('pointerdown', (pointer) => {
       if (!this.alive) return;
       initAudio();
-      this.shiftLane(pointer.x < CAR_WIDTH / 2 ? -1 : 1);
+      downX = pointer.x;
+      downY = pointer.y;
+    });
+
+    this.input.on('pointerup', (pointer) => {
+      if (!this.alive || downX === null) return;
+      const dx = pointer.x - downX;
+      const dy = pointer.y - downY;
+      downX = null;
+      downY = null;
+
+      if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy)) {
+        this.shiftLane(dx > 0 ? 1 : -1);
+      } else {
+        this.shiftLane(pointer.x < CAR_WIDTH / 2 ? -1 : 1);
+      }
     });
 
     this.hooks.registerVirtualInput?.((action) => {
       if (!this.alive) return;
       if (action === 'left') this.shiftLane(-1);
       else if (action === 'right') this.shiftLane(1);
-    });
-
-    this.unbindSwipe = bindSwipe(this.game.canvas, (dir) => {
-      initAudio();
-      if (dir === 'left') this.shiftLane(-1);
-      else if (dir === 'right') this.shiftLane(1);
     });
   }
 
@@ -228,19 +235,7 @@ export class CarScene extends Phaser.Scene {
       if (c.active) c.setVelocity(0, 0);
     }
 
-    const isNewRecord = saveHighScore('car', this.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else {
-      sfx.gameover();
-    }
-
-    this.hooks.onGameOver?.({
-      score: this.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 650
-    });
+    completeGameOver(this, 'car', this.score, this.hooks);
   }
 
   update(_time, delta) {
@@ -293,11 +288,6 @@ export class CarScene extends Phaser.Scene {
     for (const coin of this.coins.getChildren()) {
       if (coin.active && coin.y > CAR_HEIGHT + 50) this.recycle(this.coins, coin);
     }
-  }
-
-  cleanup() {
-    this.unbindSwipe?.();
-    this.unbindSwipe = null;
   }
 }
 
