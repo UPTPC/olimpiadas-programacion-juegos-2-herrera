@@ -61,15 +61,30 @@ async function provisionPagesWithAdmin(repo, branch, adminToken) {
       addSummary([
         '### Validación CI completada ✅',
         `- No se pudo auto-habilitar GitHub Pages (\`HTTP ${created.status}\`).`,
-        '- Verifica visibilidad pública o plan del repositorio si usarás GitHub Pages; si usas **Vercel**, ignora este aviso.'
+        '- Verifica visibilidad pública o permisos de `GITHUB_TOKEN_OLIMPIADAS` (Pages/Administration Write); si usas **Vercel**, ignora este aviso.'
       ]);
       return false;
     }
-  } else if (current.ok && current.data?.build_type !== 'workflow') {
-    await ghApi(`/repos/${repo}/pages`, adminToken, {
+  } else if (!current.ok) {
+    addSummary([
+      '### Aviso de aprovisionamiento Pages ⚠️',
+      `- No se pudo leer el estado de Pages con el token admin (\`HTTP ${current.status}\`).`,
+      '- Verifica que `GITHUB_TOKEN_OLIMPIADAS` esté aprobado en la organización con permisos `Pages: Read and write` y `Administration: Read and write`.'
+    ]);
+    return false;
+  } else if (current.data?.build_type !== 'workflow') {
+    const updated = await ghApi(`/repos/${repo}/pages`, adminToken, {
       method: 'PUT',
       body: { build_type: 'workflow' }
     });
+    if (!updated.ok) {
+      addSummary([
+        '### Aviso de aprovisionamiento Pages ⚠️',
+        `- Pages sigue en modo \`${current.data?.build_type}\`; no se pudo cambiar a \`workflow\` (\`HTTP ${updated.status}\`).`,
+        '- Cambia manualmente **Settings → Pages → Source** a **GitHub Actions**.'
+      ]);
+      return false;
+    }
   }
 
   const envRes = await ghApi(`/repos/${repo}/environments/github-pages`, adminToken, {
