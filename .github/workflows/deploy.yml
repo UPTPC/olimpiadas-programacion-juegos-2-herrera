@@ -43,7 +43,7 @@ jobs:
         id: pages_check
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PAGES_ADMIN_TOKEN: ${{ secrets.PAGES_ADMIN_TOKEN }}
+          PAGES_ADMIN_TOKEN: ${{ secrets.GITHUB_TOKEN_OLIMPIADAS || secrets.PAGES_ADMIN_TOKEN }}
           DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
           DEPLOY_BRANCH: ${{ github.ref_name }}
         run: node .github/scripts/check-pages.mjs
