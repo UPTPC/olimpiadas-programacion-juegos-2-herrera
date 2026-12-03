@@ -128,14 +128,29 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
 
   shell.querySelector('[data-action="back"]').addEventListener('click', handleBack);
   shell.querySelector('[data-action="overlay-back"]').addEventListener('click', handleBack);
-  shell.querySelector('[data-action="restart"]').addEventListener('click', handleRestart);
+  shell.querySelector('[data-action="restart"]').addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    handleRestart();
+  });
 
-  muteBtn.addEventListener('click', () => {
+  muteBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
     initAudio();
     const next = toggleMute();
     muteBtn.textContent = next ? '🔇' : '🔊';
     if (!next) sfx.click();
   });
+
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
+
+  const preventScrollKeys = (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+      e.preventDefault();
+    }
+  };
+  window.addEventListener('keydown', preventScrollKeys);
 
   renderTouchPad(touchBar, meta.touchMode, (action) => {
     initAudio();
@@ -191,6 +206,7 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
     },
     destroy() {
       clearTimeout(overlayTimer);
+      window.removeEventListener('keydown', preventScrollKeys);
       virtualActionHandler = null;
       hostEl.innerHTML = '';
     }
