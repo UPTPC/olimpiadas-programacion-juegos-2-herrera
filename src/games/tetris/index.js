@@ -9,12 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
 import { bindSwipe } from '../../shared/ui.js';
 import {
   COLS,
@@ -349,20 +348,7 @@ export class TetrisScene extends Phaser.Scene {
     sfx.hit();
     shakeCamera(this, 260, 0.014);
     burstParticles(this, PAD + BOARD_W / 2, PAD + 40, PALETTE.magenta, 28);
-
-    const isNewRecord = saveHighScore('tetris', this.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else {
-      sfx.gameover();
-    }
-
-    this.hooks.onGameOver?.({
-      score: this.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 650
-    });
+    completeGameOver(this, 'tetris', this.score, this.hooks);
   }
 
   cleanup() {

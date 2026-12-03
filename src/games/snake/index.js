@@ -9,12 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
 import { bindSwipe } from '../../shared/ui.js';
 import { GRID_SIZE, createSnakeState, queueDirection, stepSnake } from './logic.js';
 
@@ -206,17 +205,9 @@ export class SnakeScene extends Phaser.Scene {
   }
 
   finishGame(won) {
-    const isNewRecord = saveHighScore('snake', this.state.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else if (!won) {
-      sfx.gameover();
-    }
-    this.hooks.onGameOver?.({
-      score: this.state.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 550
+    completeGameOver(this, 'snake', this.state.score, this.hooks, {
+      won,
+      baseDelayMs: 550
     });
   }
 

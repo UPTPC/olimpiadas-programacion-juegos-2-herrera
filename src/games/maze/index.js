@@ -9,12 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
 import { bindSwipe } from '../../shared/ui.js';
 import {
   MAZE_COLS,
@@ -279,7 +278,11 @@ export class MazeScene extends Phaser.Scene {
 
     if (this.grid.powers.has(key)) {
       this.grid.powers.delete(key);
-      this.powerSprites.get(key)?.destroy();
+      const powerNode = this.powerSprites.get(key);
+      if (powerNode) {
+        this.tweens.killTweensOf(powerNode);
+        powerNode.destroy();
+      }
       this.powerSprites.delete(key);
       this.score += 50;
       this.frightenedMs = 7000;
@@ -405,20 +408,7 @@ export class MazeScene extends Phaser.Scene {
   handleDeath() {
     this.alive = false;
     this.playerContainer.setVisible(false);
-
-    const isNewRecord = saveHighScore('maze', this.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else {
-      sfx.gameover();
-    }
-
-    this.hooks.onGameOver?.({
-      score: this.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 650
-    });
+    completeGameOver(this, 'maze', this.score, this.hooks);
   }
 
   update(_time, delta) {
