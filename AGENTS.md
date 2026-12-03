@@ -13,7 +13,10 @@
 ```text
 index.html                  # Hub HTML/CSS + contenedor #game-view
 vite.config.js              # base: './', outDir: 'dist', chunk phaser separado
+vercel.json                 # Preset Vite (buildCommand + outputDirectory dist) para Vercel
 package.json                # scripts: dev, build, preview, test
+scripts/setup-pages.sh      # Aprovisiona GitHub Pages + rama `produccion` con `gh api`
+.github/                    # deploy.yml + check-pages.mjs (soporte dual GitHub Pages / Vercel)
 public/favicon.svg|ico      # Ícono local para evitar 404 en consola
 src/
 ├── main.js                 # Catálogo de 6 juegos, carga dinámica import(), ciclo mount/destroy
