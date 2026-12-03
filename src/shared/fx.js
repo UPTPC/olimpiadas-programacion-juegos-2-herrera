@@ -3,6 +3,9 @@
  * Genera texturas en memoria sin depender de sprites externos.
  */
 
+import { sfx } from './audio.js';
+import { saveHighScore } from './storage.js';
+
 export const PALETTE = Object.freeze({
   bg: 0x0a0a0f,
   cyan: 0x00f0ff,
@@ -178,4 +181,36 @@ export function showNewRecordBanner(scene) {
   });
 
   return banner;
+}
+
+/**
+ * Cierra la partida de forma uniforme: guarda high score, reproduce fanfarria
+ * o game over, muestra banner "¡NUEVO RÉCORD!" si aplica y notifica al HUD.
+ * @param {Phaser.Scene} scene
+ * @param {string} gameKey
+ * @param {number} score
+ * @param {object} hooks
+ * @param {{ won?: boolean, baseDelayMs?: number }} [options]
+ * @returns {boolean} Si se superó el récord anterior.
+ */
+export function completeGameOver(scene, gameKey, score, hooks, options = {}) {
+  const { won = false, baseDelayMs = 650 } = options;
+  const isNewRecord = saveHighScore(gameKey, score);
+
+  if (isNewRecord) {
+    sfx.newRecord();
+    showNewRecordBanner(scene);
+  } else if (won) {
+    sfx.powerup();
+  } else {
+    sfx.gameover();
+  }
+
+  hooks?.onGameOver?.({
+    score,
+    isNewRecord,
+    delayMs: isNewRecord ? 1100 : baseDelayMs
+  });
+
+  return isNewRecord;
 }
