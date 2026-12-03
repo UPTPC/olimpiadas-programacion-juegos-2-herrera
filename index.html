@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Juegos Retros • Arcade Kit Phaser 3</title>
+    <meta
+      name="description"
+      content="Kit de 6 videojuegos retro arcade con Phaser 3, sonido Web Audio sintetizado y récords locales."
+    />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate icon" href="./favicon.ico" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <main id="hub-view" class="hub-container">
+      <header class="hub-header glass-panel">
+        <div class="hub-brand">
+          <span class="brand-badge">OLIMPIADAS UPTPC • EQUIPO HERRERA</span>
+          <h1>ARCADE <span>KIT</span></h1>
+          <p>
+            6 juegos clásicos procedurales con Phaser 3, síntesis Web Audio API y récords
+            locales persistentes.
+          </p>
+        </div>
+
+        <div class="hub-status">
+          <div class="total-score-pill">
+            <span>PUNTOS ACUMULADOS</span>
+            <strong id="total-highscore">0</strong>
+          </div>
+          <button
+            type="button"
+            id="hub-mute-btn"
+            class="btn-neon"
+            aria-label="Activar o silenciar sonido"
+          >
+            🔊 Sonido ON
+          </button>
+        </div>
+      </header>
+
+      <section aria-label="Catálogo de juegos">
+        <div id="games-grid" class="games-grid"></div>
+      </section>
+
+      <footer class="hub-footer">
+        <span>Software Libre GNU GPL v3.0</span>
+        <span>•</span>
+        <span>Gráficos procedurales y audio sintetizado sin recursos externos</span>
+      </footer>
+    </main>
+
+    <main id="game-view" class="game-view" hidden></main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
