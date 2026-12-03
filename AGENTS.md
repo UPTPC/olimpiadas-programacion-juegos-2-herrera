@@ -53,12 +53,13 @@ tests/                      # Pruebas unitarias nativas con `node --test`
 - `shakeCamera(scene, duration = 200, intensity = 0.01)`
 - `showFloatingText(scene, x, y, message, color?)`
 - `showNewRecordBanner(scene)` — banner animado `"¡NUEVO RÉCORD!"` en `#ffdd00` + partículas.
+- `completeGameOver(scene, gameKey, score, hooks, opts?)` — guarda high score, dispara audio/banner y notifica `hooks.onGameOver`.
 
 ### Contrato de Cada Juego (`src/games/<id>/index.js`)
 Cada juego exporta:
 ```js
 export function createGame(parent, hooks) {
-  // hooks = { onScore(n), onStats({ lives?, level?, combo? }), onGameOver({ score, isNewRecord }), onControlReady?(fn) }
+  // hooks = { onScore(n), onStats(label, value), onGameOver({ score, isNewRecord, delayMs }), registerVirtualInput(fn) }
   // Retorna instancia de Phaser.Game (destruida desde el Hub con game.destroy(true))
 }
 ```
@@ -68,7 +69,7 @@ Todo juego DEBE incluir:
 1. `shakeCamera(this, ...)` al morir o recibir daño.
 2. `burstParticles(...)` en eventos clave (comer, eliminar líneas, explosión, nuevo récord).
 3. Sonido sintetizado (`sfx.*`) en acciones y fin de partida.
-4. `saveHighScore(gameKey, score)` al terminar; si retorna `true`, invocar `showNewRecordBanner(this)` y notificar `hooks.onGameOver({ score, isNewRecord: true })`.
+4. `completeGameOver(this, gameKey, score, this.hooks)` al terminar para persistir récord y lanzar banner `"¡NUEVO RÉCORD!"`.
 5. Soporte desktop (teclado/ratón) + móvil (touch/swipe o controles del shell).
 6. Limpieza total al destruir la escena (`shutdown` / `destroy`) sin timers ni listeners huérfanos.
 
@@ -80,5 +81,5 @@ Todo juego DEBE incluir:
 
 ## 6. Cómo Añadir un Nuevo Juego (3 Pasos)
 1. Crear `src/games/<id>/logic.js` (lógica pura) y `src/games/<id>/index.js` exportando `createGame(parent, hooks)`.
-2. Registrar entrada en `src/games/registry.js` con `import: () => import('./<id>/index.js')`.
+2. Registrar entrada en `src/games/registry.js` con `load: () => import('./<id>/index.js')`.
 3. Añadir pruebas de lógica pura en `tests/<id>.test.js` y ejecutar `npm test && npm run build`.
