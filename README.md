@@ -44,7 +44,9 @@ npm run preview    # Previsualizar dist/ localmente
 ```
 
 - **Documentación para IA y desarrolladores (ahorro de tokens):** consultar [AGENTS.md](./AGENTS.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) y [docs/GAMES_SPEC.md](./docs/GAMES_SPEC.md).
-- **Despliegue automático:** el flujo [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) compila y publica `dist/` en GitHub Pages al actualizar la rama `produccion`.
+- **Despliegue automático (GitHub Pages o Vercel):**
+  - **GitHub Pages:** [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) compila y despliega `dist/` al hacer `push` a `produccion`. Para habilitar Pages y autorizar `produccion` automáticamente en cada repositorio nuevo utiliza el *Organization Secret* `GITHUB_TOKEN_OLIMPIADAS` (o `PAGES_ADMIN_TOKEN`), o ejecuta `./scripts/setup-pages.sh`.
+  - **Vercel:** incluye [vercel.json](./vercel.json) (`vite` → `dist`); conecta el repo y define `produccion` como *Production Branch*. El workflow de GitHub omite Pages en verde si Pages no está activo o si `DEPLOY_TARGET=vercel`.
 
 ---
 
