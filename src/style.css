@@ -1,0 +1,531 @@
+@import '@fontsource/rajdhani/latin-600.css';
+@import '@fontsource/rajdhani/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-600.css';
+
+:root {
+  --bg: #0a0a0f;
+  --cyan: #00f0ff;
+  --magenta: #ff00aa;
+  --yellow: #ffdd00;
+  --text: #e0e0e8;
+  --muted: #8888aa;
+  --glass: rgba(255, 255, 255, 0.05);
+  --border: rgba(0, 240, 255, 0.2);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 20% 15%, rgba(0, 240, 255, 0.09), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(255, 0, 170, 0.08), transparent 45%),
+    linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  z-index: 0;
+}
+
+.glass-panel {
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.hub-container {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hub-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 28px;
+}
+
+.brand-badge {
+  display: inline-block;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: var(--magenta);
+  border: 1px solid rgba(255, 0, 170, 0.35);
+  background: rgba(255, 0, 170, 0.08);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.hub-brand h1 {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+
+.hub-brand h1 span {
+  color: var(--cyan);
+  text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+}
+
+.hub-brand p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.96rem;
+  max-width: 560px;
+}
+
+.hub-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.total-score-pill,
+.metric-pill {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  min-width: 96px;
+}
+
+.total-score-pill span,
+.metric-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.total-score-pill strong,
+.metric-value {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--cyan);
+  line-height: 1.1;
+}
+
+.metric-best .metric-value,
+.total-score-pill strong {
+  color: var(--yellow);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.game-card:hover {
+  transform: scale(1.02);
+  border-color: rgba(0, 240, 255, 0.8);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+}
+
+.card-tag {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.card-title {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.card-desc {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.card-controls {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  color: var(--text);
+  opacity: 0.78;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-score {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-score span {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.card-score strong {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.3rem;
+  color: var(--yellow);
+}
+
+.btn-neon {
+  appearance: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  background: rgba(0, 240, 255, 0.1);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  border-radius: 10px;
+  padding: 9px 16px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-neon:hover {
+  background: rgba(0, 240, 255, 0.22);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-neon:active {
+  transform: translateY(0);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(255, 0, 170, 0.25));
+  border-color: var(--cyan);
+}
+
+.btn-icon {
+  appearance: none;
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font-size: 1.15rem;
+}
+
+.hub-footer {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding-top: 4px;
+}
+
+/* Vista activa de juego */
+.game-view {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  padding: 14px;
+}
+
+.game-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.hud-left,
+.hud-metrics,
+.hud-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-icon {
+  font-size: 1.7rem;
+}
+
+.hud-title h2 {
+  margin: 0;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.35rem;
+  line-height: 1.1;
+}
+
+.hud-hint {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.game-stage {
+  position: relative;
+  padding: 12px;
+  display: grid;
+  place-items: center;
+  min-height: min(72vh, 680px);
+  overflow: hidden;
+}
+
+.phaser-mount {
+  width: 100%;
+  height: min(70vh, 660px);
+  display: grid;
+  place-items: center;
+}
+
+.phaser-mount canvas {
+  border-radius: 10px;
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.14);
+  touch-action: none;
+}
+
+.gameover-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 10, 15, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 20;
+}
+
+.gameover-overlay[hidden] {
+  display: none;
+}
+
+.gameover-card {
+  width: min(90%, 380px);
+  padding: 26px 24px;
+  text-align: center;
+  border-color: rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.22);
+}
+
+.new-record-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 221, 0, 0.16);
+  border: 1px solid var(--yellow);
+  color: var(--yellow);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  animation: pulseRecord 0.9s ease-in-out infinite alternate;
+}
+
+.new-record-badge[hidden] {
+  display: none;
+}
+
+@keyframes pulseRecord {
+  from {
+    transform: scale(0.97);
+    box-shadow: 0 0 8px rgba(255, 221, 0, 0.25);
+  }
+  to {
+    transform: scale(1.05);
+    box-shadow: 0 0 22px rgba(255, 221, 0, 0.55);
+  }
+}
+
+.gameover-title {
+  margin: 0 0 14px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.06em;
+}
+
+.gameover-scores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.gameover-scores > div {
+  padding: 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.gameover-scores span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.gameover-scores strong {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.6rem;
+  color: var(--cyan);
+}
+
+.gameover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Controles táctiles para móvil/tablet */
+.touch-controls {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-controls[data-mode='dpad'] {
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  grid-template-areas:
+    '. up .'
+    'left down right';
+  gap: 8px;
+  justify-content: center;
+}
+
+.touch-btn {
+  appearance: none;
+  cursor: pointer;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.touch-btn:active {
+  background: rgba(0, 240, 255, 0.25);
+  border-color: var(--cyan);
+}
+
+.area-up {
+  grid-area: up;
+}
+.area-left {
+  grid-area: left;
+}
+.area-down {
+  grid-area: down;
+}
+.area-right {
+  grid-area: right;
+}
+
+@media (max-width: 640px) {
+  .hub-header {
+    padding: 18px;
+  }
+  .game-hud {
+    padding: 10px 12px;
+  }
+  .hud-hint {
+    display: none;
+  }
+  .phaser-mount {
+    height: min(58vh, 520px);
+  }
+}
