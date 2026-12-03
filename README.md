@@ -8,16 +8,43 @@ Herrera
 - JESUMINISTROSYMAS (@jesymca)
 
 # Descripción del Proyecto
-Kit de juegos Retro
+Kit de 6 juegos Retro Arcade construidos con **Phaser 3 + Vite + JavaScript vanilla**, gráficos 100% procedurales (sin sprites ni archivos externos), síntesis de sonido por **Web Audio API** y récords locales en `localStorage`.
 
 # Despliegue
 - **Repositorio oficial:** https://github.com/UPTPC/olimpiadas-programacion-juegos-2-herrera
 - **Olimpiada:** Olimpiadas de Programación de Juegos 2027
 - **Rama de despliegue en tiempo real:** `produccion`
-- **URL de despliegue en vivo:** *(Colocar aquí el enlace del despliegue cuando esté disponible)*
+- **URL de despliegue en vivo:** `https://uptpc.github.io/olimpiadas-programacion-juegos-2-herrera/` *(activar GitHub Pages → GitHub Actions en Settings → Pages)*
 
 # Tecnologia Utilizada
-- *(Indicar lenguajes, frameworks, bases de datos y herramientas utilizadas por el equipo)*
+- **Motor 2D:** Phaser 3 (`phaser`) con física Arcade y gráficos procedurales (`Graphics`, `Rectangle`, `Circle`, `TileSprite`).
+- **Empaquetador:** Vite (`base: './'` para rutas relativas en GitHub Pages y code-splitting por juego).
+- **Lenguaje:** JavaScript vanilla (ES Modules).
+- **Audio:** Síntesis programática mediante Web Audio API (`src/shared/audio.js`).
+- **Estilos y Fuentes:** CSS neón/glassmorphism con fuentes libres SIL OFL (`@fontsource/rajdhani` y `@fontsource/inter`).
+- **Pruebas:** Node Test Runner nativo (`node --test`).
+
+## Catálogo de Juegos Incluidos
+| Juego | Ruta | Mecánica Principal | Clave High Score |
+| :--- | :--- | :--- | :--- |
+| **Culebrita** | `src/games/snake/` | Grid 20×20, cola de giros, acelera cada 5 comidas, slow-mo 300ms | `arcade_snake_highscore` |
+| **Tetris** | `src/games/tetris/` | Matriz 10×20, rotación con wall-kick, ghost piece, combos y flash | `arcade_tetris_highscore` |
+| **Avión** | `src/games/plane/` | Space shooter vertical, pooling, oleadas, disparo triple, láser y escudo | `arcade_plane_highscore` |
+| **Carro** | `src/games/car/` | Carrera infinita en 3 carriles, tráfico, monedas y bonus *near miss* | `arcade_car_highscore` |
+| **Laberinto** | `src/games/maze/` | Personaje propio con ojos animados, orbes y perseguidores *chase/frightened* | `arcade_maze_highscore` |
+| **Reflejos** | `src/games/reflex/` | Objetivos con tween de escala, 3 vidas, racha multiplicadora y ritmo creciente | `arcade_reflex_highscore` |
+
+## Comandos Rápidos y Despliegue
+```bash
+npm install        # Instalar dependencias
+npm run dev        # Servidor local de desarrollo
+npm test           # Ejecutar pruebas unitarias de lógica pura
+npm run build      # Compilar en dist/ con base relativa './'
+npm run preview    # Previsualizar dist/ localmente
+```
+
+- **Documentación para IA y desarrolladores (ahorro de tokens):** consultar [AGENTS.md](./AGENTS.md), [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) y [docs/GAMES_SPEC.md](./docs/GAMES_SPEC.md).
+- **Despliegue automático:** el flujo [.github/workflows/deploy.yml](./.github/workflows/deploy.yml) compila y publica `dist/` en GitHub Pages al actualizar la rama `produccion`.
 
 ---
 
