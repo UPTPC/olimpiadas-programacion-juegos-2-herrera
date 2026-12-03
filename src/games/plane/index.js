@@ -9,12 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
 import {
   PLANE_HEIGHT,
   PLANE_WIDTH,
@@ -191,6 +190,7 @@ export class PlaneScene extends Phaser.Scene {
     bullet.setVelocity(vx, vy);
     bullet.damage = damage;
     bullet.piercing = piercing;
+    bullet.hitTargets = piercing ? new Set() : null;
   }
 
   fireWeapon() {
@@ -251,7 +251,10 @@ export class PlaneScene extends Phaser.Scene {
   onBulletHitEnemy(bullet, enemy) {
     if (!bullet.active || !enemy.active) return;
 
-    if (!bullet.piercing) {
+    if (bullet.piercing) {
+      if (bullet.hitTargets?.has(enemy)) return;
+      bullet.hitTargets?.add(enemy);
+    } else {
       this.recycle(this.bullets, bullet);
     }
 
@@ -419,19 +422,7 @@ export class PlaneScene extends Phaser.Scene {
       speed: { min: 70, max: 280 }
     });
 
-    const isNewRecord = saveHighScore('plane', this.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else {
-      sfx.gameover();
-    }
-
-    this.hooks.onGameOver?.({
-      score: this.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 700
-    });
+    completeGameOver(this, 'plane', this.score, this.hooks, { baseDelayMs: 700 });
   }
 }
 
