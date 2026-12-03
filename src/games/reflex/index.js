@@ -9,12 +9,11 @@ import { initAudio, sfx } from '../../shared/audio.js';
 import {
   PALETTE,
   burstParticles,
+  completeGameOver,
   shakeCamera,
-  showFloatingText,
-  showNewRecordBanner
+  showFloatingText
 } from '../../shared/fx.js';
 import { createPhaserGame } from '../../shared/phaserConfig.js';
-import { saveHighScore } from '../../shared/storage.js';
 import {
   REFLEX_HEIGHT,
   REFLEX_WIDTH,
@@ -153,6 +152,7 @@ export class ReflexScene extends Phaser.Scene {
   }
 
   loseLife(x, y, reason) {
+    if (!this.alive) return;
     this.streak = 0;
     this.lives -= 1;
     sfx.hit();
@@ -178,20 +178,7 @@ export class ReflexScene extends Phaser.Scene {
     burstParticles(this, REFLEX_WIDTH / 2, REFLEX_HEIGHT / 2, PALETTE.magenta, 30, {
       circle: true
     });
-
-    const isNewRecord = saveHighScore('reflex', this.score);
-    if (isNewRecord) {
-      sfx.newRecord();
-      showNewRecordBanner(this);
-    } else {
-      sfx.gameover();
-    }
-
-    this.hooks.onGameOver?.({
-      score: this.score,
-      isNewRecord,
-      delayMs: isNewRecord ? 1100 : 650
-    });
+    completeGameOver(this, 'reflex', this.score, this.hooks);
   }
 
   update(_time, delta) {
