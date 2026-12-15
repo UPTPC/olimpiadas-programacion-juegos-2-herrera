@@ -38,7 +38,14 @@ export function createPhaserGame({
     },
     input: {
       keyboard: {
-        target: typeof window !== 'undefined' ? window : undefined
+        target: typeof window !== 'undefined' ? window : undefined,
+        capture: [
+          Phaser.Input.Keyboard.KeyCodes.UP,
+          Phaser.Input.Keyboard.KeyCodes.DOWN,
+          Phaser.Input.Keyboard.KeyCodes.LEFT,
+          Phaser.Input.Keyboard.KeyCodes.RIGHT,
+          Phaser.Input.Keyboard.KeyCodes.SPACE
+        ]
       }
     },
     scale: {

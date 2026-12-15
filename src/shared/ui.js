@@ -210,9 +210,9 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
   });
 
   /**
-   * Evita que flechas y Espacio desplacen la página o pulsen botones del HUD durante el juego,
-   * y permite cerrar el modal con la tecla Escape.
-   * @param {KeyboardEvent} e
+   * Permite cerrar el modal con Escape y mantiene el foco fuera de botones del HUD
+   * sin llamar `preventDefault()` antes que Phaser (Phaser descarta eventos ya prevenidos).
+   * @param {KeyboardEvent} e Evento de teclado capturado.
    */
   const onModalKeyDown = (e) => {
     if (e.code === 'Escape' || e.key === 'Escape') {
@@ -222,7 +222,6 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
     }
 
     if (SCROLL_LOCK_CODES.has(e.code) || SCROLL_LOCK_KEYS.has(e.key)) {
-      e.preventDefault();
       if (overlayEl.hidden && document.activeElement instanceof HTMLButtonElement) {
         focusModal();
       }
