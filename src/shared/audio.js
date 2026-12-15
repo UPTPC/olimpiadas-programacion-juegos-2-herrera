@@ -65,6 +65,10 @@ export function toggleMute() {
   return setMuted(!muted);
 }
 
+/**
+ * Obtiene el AudioContext activo solo si el sonido está habilitado y desbloqueado.
+ * @returns {AudioContext | null}
+ */
 function getReadyContext() {
   if (muted) return null;
   const ctx = audioCtx || initAudio();
@@ -107,6 +111,11 @@ export function playBeep(
 
 /**
  * Reproduce un barrido de frecuencia (ideal para láseres o saltos).
+ * @param {number} startFreq Frecuencia inicial en Hz.
+ * @param {number} endFreq Frecuencia final en Hz.
+ * @param {number} [duration=0.14] Duración en segundos.
+ * @param {OscillatorType} [type='sawtooth'] Tipo de onda.
+ * @param {number} [volume=0.08] Ganancia inicial.
  */
 export function playSweep(startFreq, endFreq, duration = 0.14, type = 'sawtooth', volume = 0.08) {
   const ctx = getReadyContext();
@@ -130,6 +139,8 @@ export function playSweep(startFreq, endFreq, duration = 0.14, type = 'sawtooth'
 
 /**
  * Genera ruido blanco filtrado para explosiones o colisiones arcade.
+ * @param {number} [duration=0.22] Duración en segundos.
+ * @param {number} [volume=0.12] Ganancia inicial.
  */
 export function playNoise(duration = 0.22, volume = 0.12) {
   const ctx = getReadyContext();
@@ -159,6 +170,12 @@ export function playNoise(duration = 0.22, volume = 0.12) {
   source.start();
 }
 
+/**
+ * Reproduce una secuencia encadenada de notas sintetizadas.
+ * @param {Array<[number, number]>} notes Pares [frecuenciaHz, duracionSeg].
+ * @param {OscillatorType} [type='square']
+ * @param {number} [volume=0.08]
+ */
 function playSequence(notes, type = 'square', volume = 0.08) {
   let offset = 0;
   for (const [freq, dur] of notes) {
@@ -171,6 +188,22 @@ function playSequence(notes, type = 'square', volume = 0.08) {
 export const sfx = {
   click: () => playBeep(620, 0.04, 'triangle', 0.05),
   turn: () => playBeep(340, 0.035, 'square', 0.04),
+  hop: () => playSweep(320, 680, 0.075, 'triangle', 0.065),
+  paddle: () => playBeep(490, 0.055, 'triangle', 0.085),
+  brick: (combo = 1) => {
+    const pitch = Math.min(1100, 420 + Math.max(0, combo - 1) * 55);
+    playBeep(pitch, 0.065, 'square', 0.075);
+  },
+  goal: () =>
+    playSequence(
+      [
+        [523, 0.08],
+        [659, 0.08],
+        [987, 0.16]
+      ],
+      'triangle',
+      0.095
+    ),
   eat: () => playSequence([[587, 0.06], [880, 0.08]], 'square', 0.08),
   coin: () => playSequence([[880, 0.07], [1318, 0.1]], 'square', 0.08),
   hit: () => {
