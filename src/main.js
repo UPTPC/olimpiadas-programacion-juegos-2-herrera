@@ -1,7 +1,7 @@
 /**
  * @file Punto de entrada del Hub Arcade Kit.
  * Renderiza el selector de juegos, desbloquea Web Audio y gestiona
- * la carga dinámica y destrucción limpia de cada instancia de Phaser 3.
+ * la apertura en modal centrado, carga dinámica y destrucción limpia de Phaser 3.
  */
 
 import './style.css';
@@ -19,11 +19,18 @@ const hubMuteBtn = document.getElementById('hub-mute-btn');
 let activeGame = null;
 let activeShell = null;
 let activeSessionToken = 0;
+let lastTriggerEl = null;
 
+/**
+ * Actualiza el texto del botón global de silencio en el encabezado del Hub.
+ */
 function updateMuteButton() {
   hubMuteBtn.textContent = isMuted() ? '🔇 Sonido OFF' : '🔊 Sonido ON';
 }
 
+/**
+ * Renderiza las tarjetas del catálogo y calcula la suma total de récords.
+ */
 function renderCatalog() {
   gamesGrid.innerHTML = '';
   let total = 0;
@@ -56,13 +63,23 @@ function renderCatalog() {
       </div>
     `;
 
-    card.querySelector('[data-play]').addEventListener('click', () => launchGame(game));
+    card.addEventListener('click', (e) => {
+      const btn = card.querySelector('[data-play]');
+      lastTriggerEl = btn;
+      if (e.target.closest('[data-play]')) {
+        e.stopPropagation();
+      }
+      launchGame(game);
+    });
     gamesGrid.appendChild(card);
   }
 
   totalHighScoreEl.textContent = String(total);
 }
 
+/**
+ * Destruye de forma segura la instancia activa de Phaser y el shell del modal.
+ */
 function cleanupActiveGame() {
   activeSessionToken += 1;
   if (activeGame) {
@@ -75,21 +92,41 @@ function cleanupActiveGame() {
   }
 }
 
+/**
+ * Cierra el modal centrado, desbloquea el scroll del Hub y refresca los récords.
+ */
 function returnToHub() {
   cleanupActiveGame();
   gameView.hidden = true;
-  hubView.hidden = false;
+  document.body.classList.remove('modal-open');
+  hubView.removeAttribute('aria-hidden');
+  hubView.inert = false;
   updateMuteButton();
   renderCatalog();
+
+  if (lastTriggerEl instanceof HTMLElement && lastTriggerEl.isConnected) {
+    lastTriggerEl.focus({ preventScroll: true });
+  }
+  lastTriggerEl = null;
 }
 
+/**
+ * Abre un juego seleccionado dentro del modal centrado mediante carga dinámica.
+ * @param {object} gameMeta Metadatos del juego definido en `GAMES_CATALOG`.
+ */
 async function launchGame(gameMeta) {
   initAudio();
   sfx.click();
   cleanupActiveGame();
 
+  if (!lastTriggerEl && document.activeElement instanceof HTMLElement) {
+    lastTriggerEl = document.activeElement;
+  }
+
   const token = activeSessionToken;
-  hubView.hidden = true;
+  document.body.classList.add('modal-open');
+  hubView.setAttribute('aria-hidden', 'true');
+  hubView.inert = true;
   gameView.hidden = false;
 
   let loadedModule = null;
@@ -102,6 +139,11 @@ async function launchGame(gameMeta) {
     }
     activeShell.resetHud();
     activeGame = loadedModule.createGame(activeShell.mountEl, activeShell.hooks);
+    requestAnimationFrame(() => {
+      if (token === activeSessionToken) {
+        activeGame?.scale?.refresh();
+      }
+    });
   };
 
   activeShell = createGameShell(gameView, gameMeta, {
@@ -124,6 +166,15 @@ async function launchGame(gameMeta) {
     }
   }
 }
+
+// Cerrar el modal al hacer clic fuera de la ventana central (sobre el fondo difuminado)
+gameView.addEventListener('click', (e) => {
+  if (e.target === gameView && !gameView.hidden) {
+    initAudio();
+    sfx.click();
+    returnToHub();
+  }
+});
 
 hubMuteBtn.addEventListener('click', () => {
   initAudio();
