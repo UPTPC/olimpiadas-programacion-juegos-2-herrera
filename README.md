@@ -8,7 +8,7 @@ Herrera
 - JESUMINISTROSYMAS (@jesymca)
 
 # Descripción del Proyecto
-Kit de 6 juegos Retro Arcade construidos con **Phaser 3 + Vite + JavaScript vanilla**, gráficos 100% procedurales (sin sprites ni archivos externos), síntesis de sonido por **Web Audio API** y récords locales en `localStorage`.
+Kit de 9 juegos Retro Arcade construidos con **Phaser 3 + Vite + JavaScript vanilla**, carga instantánea dentro de un **modal centrado**, soporte completo de **teclas de flecha (`↑ ↓ ← →`)** en todo el catálogo, gráficos 100% procedurales (sin sprites ni archivos externos), síntesis de sonido por **Web Audio API** y récords locales en `localStorage`.
 
 # Despliegue
 - **Repositorio oficial:** https://github.com/UPTPC/olimpiadas-programacion-juegos-2-herrera
@@ -30,9 +30,12 @@ Kit de 6 juegos Retro Arcade construidos con **Phaser 3 + Vite + JavaScript vani
 | **Culebrita** | `src/games/snake/` | Grid 20×20, cola de giros, acelera cada 5 comidas, slow-mo 300ms | `arcade_snake_highscore` |
 | **Tetris** | `src/games/tetris/` | Matriz 10×20, rotación con wall-kick, ghost piece, combos y flash | `arcade_tetris_highscore` |
 | **Avión** | `src/games/plane/` | Space shooter vertical, pooling, oleadas, disparo triple, láser y escudo | `arcade_plane_highscore` |
-| **Carro** | `src/games/car/` | Carrera infinita en 3 carriles, tráfico, monedas y bonus *near miss* | `arcade_car_highscore` |
+| **Carro** | `src/games/car/` | Carrera infinita en 3 carriles, turbo/freno (`↑`/`↓`), monedas y *near miss* | `arcade_car_highscore` |
 | **Laberinto** | `src/games/maze/` | Personaje propio con ojos animados, orbes y perseguidores *chase/frightened* | `arcade_maze_highscore` |
-| **Reflejos** | `src/games/reflex/` | Objetivos con tween de escala, 3 vidas, racha multiplicadora y ritmo creciente | `arcade_reflex_highscore` |
+| **Reflejos** | `src/games/reflex/` | Objetivos neón, 3 vidas, racha multiplicadora y retícula láser con flechas | `arcade_reflex_highscore` |
+| **Rompebloques** | `src/games/breakout/` | Bloques multi-HP, bombas en cadena, multibola, láser, pulso (`↑`) e imán (`↓`) | `arcade_breakout_highscore` |
+| **Cruce Neón** | `src/games/cross/` | Cruce infinito de autopistas y ríos de plasma con plataformas móviles | `arcade_cross_highscore` |
+| **Hockey Neón** | `src/games/hockey/` | Air hockey 2D con estela dinámica, orbes turbo y rival IA por rondas | `arcade_hockey_highscore` |
 
 ## Comandos Rápidos y Despliegue
 ```bash
