@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getHighScore, getScoreKey, resetHighScore, saveHighScore } from '../src/shared/storage.js';
+import {
+  GAME_KEYS,
+  getHighScore,
+  getScoreKey,
+  resetHighScore,
+  saveHighScore
+} from '../src/shared/storage.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -14,6 +20,8 @@ function createMemoryStorage() {
 test('getScoreKey construye claves con formato arcade_<juego>_highscore', () => {
   assert.equal(getScoreKey('snake'), 'arcade_snake_highscore');
   assert.equal(getScoreKey('maze'), 'arcade_maze_highscore');
+  assert.equal(getScoreKey('breakout'), 'arcade_breakout_highscore');
+  assert.equal(GAME_KEYS.length, 9);
 });
 
 test('saveHighScore guarda solo si supera récord y retorna true en nuevo récord', () => {

@@ -6,13 +6,17 @@
 const PREFIX = 'arcade_';
 const SUFFIX = '_highscore';
 
+/** Lista oficial de claves registradas de juegos del Arcade Kit. */
 export const GAME_KEYS = Object.freeze([
   'snake',
   'tetris',
   'plane',
   'car',
   'maze',
-  'reflex'
+  'reflex',
+  'breakout',
+  'cross',
+  'hockey'
 ]);
 
 /**

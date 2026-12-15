@@ -68,5 +68,38 @@ export const GAMES_CATALOG = [
     touchMode: 'shooter',
     accent: '#ff00aa',
     load: () => import('./reflex/index.js')
+  },
+  {
+    id: 'breakout',
+    title: 'Rompebloques',
+    icon: '💠',
+    tag: 'Fase 4 • Arcade',
+    description: 'Destruye muros de bloques neón con bolas de energía, bombas en cadena y pulso magnético.',
+    controlsHint: '← → paleta • ↑ pulso/lanzar • ↓ imán',
+    touchMode: 'breakout',
+    accent: '#00ff88',
+    load: () => import('./breakout/index.js')
+  },
+  {
+    id: 'cross',
+    title: 'Cruce Neón',
+    icon: '🛸',
+    tag: 'Fase 4 • Supervivencia',
+    description: 'Cruza autopistas cibernéticas y ríos de plasma saltando sobre plataformas móviles.',
+    controlsHint: '↑ ↓ ← → mover / WASD / Swipe',
+    touchMode: 'dpad',
+    accent: '#ffdd00',
+    load: () => import('./cross/index.js')
+  },
+  {
+    id: 'hockey',
+    title: 'Hockey Neón',
+    icon: '🏒',
+    tag: 'Fase 4 • Deportes',
+    description: 'Duelo de air hockey futurista con estelas láser, orbes turbo y rivales IA progresivos.',
+    controlsHint: '↑ ↓ ← → mover • Espacio turbo • Touch',
+    touchMode: 'dpad',
+    accent: '#ff00aa',
+    load: () => import('./hockey/index.js')
   }
 ];
