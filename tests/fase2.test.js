@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import { getWaveConfig, pickEnemyArchetype } from '../src/games/plane/logic.js';
 import {
   PLAYER_Y,
+  PLAYER_Y_MAX,
+  PLAYER_Y_MIN,
   checkNearMiss,
   computeRoadSpeed,
+  computeSpeedMultiplier,
+  computeTargetPlayerY,
   pickTrafficWave
 } from '../src/games/car/logic.js';
 
@@ -41,5 +45,25 @@ test('checkNearMiss detecta rebase cercano en carril adyacente una sola vez', ()
   assert.equal(
     checkNearMiss({ obsY: PLAYER_Y + 60, obsLane: 0, playerLane: 2, alreadyAwarded: false }),
     false
+  );
+});
+
+test('computeSpeedMultiplier y computeTargetPlayerY responden a turbo y freno', () => {
+  assert.equal(computeSpeedMultiplier('turbo') > 1, true);
+  assert.equal(computeSpeedMultiplier('cruise'), 1);
+  assert.equal(computeSpeedMultiplier('brake') < 1, true);
+
+  assert.equal(computeTargetPlayerY('turbo'), PLAYER_Y_MIN);
+  assert.equal(computeTargetPlayerY('cruise'), PLAYER_Y);
+  assert.equal(computeTargetPlayerY('brake'), PLAYER_Y_MAX);
+  assert.equal(
+    checkNearMiss({
+      obsY: PLAYER_Y_MIN + 55,
+      obsLane: 1,
+      playerLane: 2,
+      playerY: PLAYER_Y_MIN,
+      alreadyAwarded: false
+    }),
+    true
   );
 });
