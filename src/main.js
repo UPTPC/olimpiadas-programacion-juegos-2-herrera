@@ -98,6 +98,7 @@ function cleanupActiveGame() {
 function returnToHub() {
   cleanupActiveGame();
   gameView.hidden = true;
+  document.documentElement.classList.remove('modal-open');
   document.body.classList.remove('modal-open');
   hubView.removeAttribute('aria-hidden');
   hubView.inert = false;
@@ -124,6 +125,7 @@ async function launchGame(gameMeta) {
   }
 
   const token = activeSessionToken;
+  document.documentElement.classList.add('modal-open');
   document.body.classList.add('modal-open');
   hubView.setAttribute('aria-hidden', 'true');
   hubView.inert = true;
