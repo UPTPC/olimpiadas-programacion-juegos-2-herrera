@@ -8,7 +8,11 @@ import {
   createMazeGrid,
   wrapCoord
 } from '../src/games/maze/logic.js';
-import { computeReflexPoints, computeReflexTiming } from '../src/games/reflex/logic.js';
+import {
+  computeReflexPoints,
+  computeReflexTiming,
+  findTargetInReticle
+} from '../src/games/reflex/logic.js';
 
 test('createMazeGrid conecta el 100% de orbes, píldoras y spawns de perseguidores', () => {
   const { walls, orbs, powers, playerSpawn, enemySpawns } = createMazeGrid();
@@ -55,4 +59,13 @@ test('computeReflexTiming acelera ritmo y computeReflexPoints escala con racha',
   assert.deepEqual(computeReflexPoints(1, false), { points: 15, multiplier: 1 });
   assert.deepEqual(computeReflexPoints(6, false), { points: 30, multiplier: 2 });
   assert.deepEqual(computeReflexPoints(6, true), { points: 80, multiplier: 2 });
+});
+
+test('findTargetInReticle selecciona el objetivo más cercano dentro del radio de mira', () => {
+  const targets = [
+    { id: 'far', x: 300, y: 300, hitRadius: 26 },
+    { id: 'near', x: 112, y: 105, hitRadius: 26 }
+  ];
+  assert.equal(findTargetInReticle({ x: 100, y: 100 }, targets)?.id, 'near');
+  assert.equal(findTargetInReticle({ x: 500, y: 450 }, targets), null);
 });
