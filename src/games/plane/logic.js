@@ -1,10 +1,11 @@
 /**
- * @file Lógica pura de progresión de oleadas, armas y enemigos para Avión.
+ * @file Lógica pura de progresión de oleadas, catálogo de armas y enemigos para Avión.
  */
 
 export const PLANE_WIDTH = 480;
 export const PLANE_HEIGHT = 680;
 
+/** Especificaciones de cadencia, velocidad y daño por tipo de arma. */
 export const WEAPONS = Object.freeze({
   single: { fireCooldownMs: 210, speed: -540, damage: 1, label: 'NORMAL' },
   triple: { fireCooldownMs: 220, speed: -560, damage: 1, label: 'TRIPLE' },
@@ -13,7 +14,8 @@ export const WEAPONS = Object.freeze({
 
 /**
  * Calcula la oleada y parámetros de dificultad según bajas acumuladas.
- * @param {number} kills
+ * @param {number} kills Enemigos destruidos durante la partida.
+ * @returns {{ wave: number, spawnIntervalMs: number, enemySpeedBase: number }}
  */
 export function getWaveConfig(kills) {
   const wave = 1 + Math.floor(Math.max(0, kills) / 10);

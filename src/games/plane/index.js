@@ -22,12 +22,17 @@ import {
   pickEnemyArchetype
 } from './logic.js';
 
+/** Escena principal de combate espacial vertical Avión. */
 export class PlaneScene extends Phaser.Scene {
+  /**
+   * @param {object} [hooks={}] Callbacks de HUD y Game Over.
+   */
   constructor(hooks = {}) {
     super('PlaneScene');
     this.hooks = hooks;
   }
 
+  /** Crea fondo estelar infinito, nave del jugador, grupos de pooling y colisiones. */
   create() {
     this.score = 0;
     this.kills = 0;
@@ -71,6 +76,7 @@ export class PlaneScene extends Phaser.Scene {
     this.syncHud();
   }
 
+  /** Genera texturas vectoriales procedurales para nave, proyectiles, enemigos y power-ups. */
   generateTextures() {
     if (this.textures.exists('plane_stars')) return;
 
@@ -121,6 +127,13 @@ export class PlaneScene extends Phaser.Scene {
     this.makePowerupTexture('plane_pu_shield', PALETTE.green);
   }
 
+  /**
+   * Dibuja textura triangular neón para un arquetipo de nave enemiga.
+   * @param {string} key Clave de textura.
+   * @param {number} color Color principal.
+   * @param {number} w Ancho de textura.
+   * @param {number} h Alto de textura.
+   */
   makeEnemyTexture(key, color, w, h) {
     const g = this.make.graphics({ x: 0, y: 0, add: false });
     g.fillStyle(color, 1);
@@ -133,6 +146,11 @@ export class PlaneScene extends Phaser.Scene {
     g.destroy();
   }
 
+  /**
+   * Dibuja cápsula circular neón para un potenciador coleccionable.
+   * @param {string} key Clave de textura.
+   * @param {number} color Color identificativo del power-up.
+   */
   makePowerupTexture(key, color) {
     const g = this.make.graphics({ x: 0, y: 0, add: false });
     g.fillStyle(0x111122, 1);
@@ -145,9 +163,17 @@ export class PlaneScene extends Phaser.Scene {
     g.destroy();
   }
 
+  /** Configura las 4 flechas del teclado, WASD, Espacio, arrastre táctil y barra virtual. */
   setupInputs() {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,SPACE');
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      Phaser.Input.Keyboard.KeyCodes.SPACE
+    ]);
 
     this.input.on('pointermove', (pointer) => {
       if (!this.alive || !pointer.isDown) return;
@@ -162,16 +188,20 @@ export class PlaneScene extends Phaser.Scene {
       if (!this.alive) return;
       if (action === 'left') this.player.x = Math.max(24, this.player.x - 38);
       else if (action === 'right') this.player.x = Math.min(PLANE_WIDTH - 24, this.player.x + 38);
+      else if (action === 'up') this.player.y = Math.max(120, this.player.y - 38);
+      else if (action === 'down') this.player.y = Math.min(PLANE_HEIGHT - 36, this.player.y + 38);
       else if (action === 'fire') this.fireWeapon();
     });
   }
 
+  /** Sincroniza puntuación, vidas, oleada y arma equipada con el HUD del modal. */
   syncHud() {
     this.hooks.onScore?.(this.score);
     const wLabel = WEAPONS[this.weaponKey].label;
     this.hooks.onStats?.('VIDAS / OLEADA', `${'♥'.repeat(Math.max(0, this.lives))} • O${this.wave} (${wLabel})`);
   }
 
+  /** Recicla una entidad dentro de su grupo Arcade. */
   recycle(group, obj) {
     if (!obj || !obj.active) return;
     group.killAndHide(obj);
@@ -181,6 +211,7 @@ export class PlaneScene extends Phaser.Scene {
     }
   }
 
+  /** Emite un proyectil reutilizando objetos del pool `bullets`. */
   spawnBullet(x, y, vx, vy, texture, damage, piercing = false) {
     const bullet = this.bullets.get(x, y, texture);
     if (!bullet) return;
@@ -193,6 +224,7 @@ export class PlaneScene extends Phaser.Scene {
     bullet.hitTargets = piercing ? new Set() : null;
   }
 
+  /** Dispara según el arma activa (`single`, `triple` o `laser`). */
   fireWeapon() {
     const spec = WEAPONS[this.weaponKey];
     const x = this.player.x;
@@ -212,6 +244,7 @@ export class PlaneScene extends Phaser.Scene {
     }
   }
 
+  /** Genera un enemigo acorde a la oleada actual. */
   spawnEnemy() {
     const cfg = getWaveConfig(this.kills);
     this.wave = cfg.wave;
@@ -235,6 +268,7 @@ export class PlaneScene extends Phaser.Scene {
     enemy.setVelocity(0, vy);
   }
 
+  /** Suelta aleatoriamente un potenciador tras destruir una nave enemiga. */
   maybeSpawnPowerup(x, y) {
     if (Math.random() > 0.22) return;
     const roll = Math.random();
@@ -248,6 +282,7 @@ export class PlaneScene extends Phaser.Scene {
     pu.setVelocity(0, 125);
   }
 
+  /** Aplica daño por impacto de bala o láser sobre un enemigo. */
   onBulletHitEnemy(bullet, enemy) {
     if (!bullet.active || !enemy.active) return;
 
@@ -286,6 +321,7 @@ export class PlaneScene extends Phaser.Scene {
     }
   }
 
+  /** Procesa colisión entre nave del jugador y enemigo (escudo o pérdida de vida). */
   onPlayerHitEnemy(_player, enemy) {
     if (!enemy.active || !this.alive) return;
     const ex = enemy.x;
@@ -324,6 +360,7 @@ export class PlaneScene extends Phaser.Scene {
     }
   }
 
+  /** Activa el potenciador recolectado por el jugador. */
   onCollectPowerup(_player, pu) {
     if (!pu.active) return;
     const kind = pu.kind;
@@ -350,6 +387,7 @@ export class PlaneScene extends Phaser.Scene {
     this.syncHud();
   }
 
+  /** Actualiza movimiento con las 4 flechas, disparo automático, oleadas y reciclaje. */
   update(_time, delta) {
     this.bgNear.tilePositionY -= delta * 0.14;
     if (!this.alive) return;
@@ -409,6 +447,7 @@ export class PlaneScene extends Phaser.Scene {
     }
   }
 
+  /** Finaliza la partida tras perder todas las vidas con explosión y Game Over. */
   handleDeath() {
     this.alive = false;
     this.player.setVisible(false);
