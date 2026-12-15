@@ -63,9 +63,9 @@ export const GAMES_CATALOG = [
     title: 'Reflejos',
     icon: '⚡',
     tag: 'Fase 3 • Reacción',
-    description: 'Haz clic o tap sobre las formas neón antes de que desaparezcan. ¡3 vidas y ritmo frenético!',
-    controlsHint: 'Clic o Tap directo en objetivos',
-    touchMode: 'none',
+    description: 'Haz clic o usa la retícula láser sobre formas neón antes de que expiren. ¡3 vidas y combos!',
+    controlsHint: 'Clic / Tap o ↑ ↓ ← → + Espacio',
+    touchMode: 'shooter',
     accent: '#ff00aa',
     load: () => import('./reflex/index.js')
   }
