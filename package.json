@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Kit de 6 videojuegos retro arcade en Phaser 3 y Vite para Olimpiadas UPTPC",
+  "description": "Kit de 9 videojuegos retro arcade en Phaser 3 y Vite para Olimpiadas UPTPC",
   "license": "GPL-3.0-only",
   "scripts": {
     "dev": "vite",
