@@ -38,12 +38,17 @@ const SIDE_W = 164;
 const SCENE_W = PAD * 3 + BOARD_W + SIDE_W;
 const SCENE_H = PAD * 2 + BOARD_H;
 
+/** Escena principal de Tetris sobre matriz 10×20. */
 export class TetrisScene extends Phaser.Scene {
+  /**
+   * @param {object} [hooks={}] Callbacks del HUD y Game Over.
+   */
   constructor(hooks = {}) {
     super('TetrisScene');
     this.hooks = hooks;
   }
 
+  /** Inicializa tablero, piezas, panel lateral de vista previa y controles. */
   create() {
     this.board = createBoard();
     this.score = 0;
@@ -139,7 +144,15 @@ export class TetrisScene extends Phaser.Scene {
     return grid;
   }
 
+  /** Configura las 4 flechas del teclado, Espacio, gestos swipe y botonera táctil. */
   setupInputs() {
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT,
+      Phaser.Input.Keyboard.KeyCodes.SPACE
+    ]);
     this.input.keyboard.on('keydown', (ev) => {
       if (!this.alive) return;
       initAudio();

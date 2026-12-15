@@ -31,12 +31,17 @@ const SCENE_H = MAZE_ROWS * CELL;
 const PLAYER_STEP_MS = 145;
 const PURSUER_COLORS = [PALETTE.magenta, 0xff9f1c, PALETTE.green, 0xa855f7];
 
+/** Escena principal del juego Laberinto. */
 export class MazeScene extends Phaser.Scene {
+  /**
+   * @param {object} [hooks={}] Callbacks del HUD y Game Over.
+   */
   constructor(hooks = {}) {
     super('MazeScene');
     this.hooks = hooks;
   }
 
+  /** Inicializa muros, orbes, personaje propio, perseguidores y controles. */
   create() {
     this.score = 0;
     this.lives = 3;
@@ -188,7 +193,14 @@ export class MazeScene extends Phaser.Scene {
     });
   }
 
+  /** Configura las 4 flechas del teclado, WASD, gestos swipe y D-pad táctil. */
   setupInputs() {
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT
+    ]);
     this.input.keyboard.on('keydown', (ev) => {
       if (!this.alive) return;
       initAudio();

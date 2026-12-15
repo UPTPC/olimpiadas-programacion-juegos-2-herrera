@@ -67,10 +67,12 @@ export const TETROMINOS = Object.freeze({
 const PIECE_KEYS = Object.keys(TETROMINOS);
 const LINE_POINTS = [0, 100, 300, 500, 800];
 
+/** Crea una matriz vacía de `rows × cols` inicializada en 0. */
 export function createBoard(cols = COLS, rows = ROWS) {
   return Array.from({ length: rows }, () => Array(cols).fill(0));
 }
 
+/** Rota una matriz cuadrada 90 grados en sentido horario. */
 export function rotateMatrixCW(matrix) {
   const n = matrix.length;
   const out = Array.from({ length: n }, () => Array(n).fill(0));
@@ -82,6 +84,7 @@ export function rotateMatrixCW(matrix) {
   return out;
 }
 
+/** Genera un tetrominó aleatorio centrado en la parte superior del tablero. */
 export function createRandomPiece(rng = Math.random) {
   const type = PIECE_KEYS[Math.floor(rng() * PIECE_KEYS.length) % PIECE_KEYS.length];
   const def = TETROMINOS[type];
@@ -95,6 +98,7 @@ export function createRandomPiece(rng = Math.random) {
   };
 }
 
+/** Verifica si un tetrominó colisiona con límites o bloques consolidados. */
 export function hasCollision(board, piece, offsetX = 0, offsetY = 0, testMatrix = piece.matrix) {
   for (let y = 0; y < testMatrix.length; y++) {
     for (let x = 0; x < testMatrix[y].length; x++) {
@@ -108,6 +112,7 @@ export function hasCollision(board, piece, offsetX = 0, offsetY = 0, testMatrix 
   return false;
 }
 
+/** Intenta desplazar la pieza actual `(dx, dy)` celdas si no hay colisión. */
 export function tryMovePiece(board, piece, dx, dy) {
   if (hasCollision(board, piece, dx, dy)) return false;
   piece.x += dx;
@@ -115,6 +120,7 @@ export function tryMovePiece(board, piece, dx, dy) {
   return true;
 }
 
+/** Rota la pieza en sentido horario aplicando wall-kick horizontal básico. */
 export function tryRotatePiece(board, piece) {
   if (piece.type === 'O') return false;
   const rotated = rotateMatrixCW(piece.matrix);
@@ -129,6 +135,7 @@ export function tryRotatePiece(board, piece) {
   return false;
 }
 
+/** Calcula la fila máxima libre donde caerá la pieza fantasma. */
 export function getGhostY(board, piece) {
   let drop = 0;
   while (!hasCollision(board, piece, 0, drop + 1)) {
@@ -137,6 +144,7 @@ export function getGhostY(board, piece) {
   return piece.y + drop;
 }
 
+/** Fija los bloques de la pieza actual dentro del tablero consolidado. */
 export function lockPiece(board, piece) {
   for (let y = 0; y < piece.matrix.length; y++) {
     for (let x = 0; x < piece.matrix[y].length; x++) {
@@ -150,6 +158,7 @@ export function lockPiece(board, piece) {
   }
 }
 
+/** Elimina filas completas, compacta el tablero hacia abajo y devuelve sus índices. */
 export function clearCompletedLines(board) {
   const clearedRows = [];
   const nextRows = [];
@@ -173,6 +182,7 @@ export function clearCompletedLines(board) {
   return clearedRows;
 }
 
+/** Calcula puntos de limpieza de líneas escalados por nivel y racha combo. */
 export function computeLineScore(linesCleared, level, combo) {
   if (linesCleared <= 0) return 0;
   const base = LINE_POINTS[Math.min(4, linesCleared)] * level;
@@ -180,6 +190,7 @@ export function computeLineScore(linesCleared, level, combo) {
   return base + comboBonus;
 }
 
+/** Determina el intervalo de caída automática (ms) según el nivel actual. */
 export function computeFallInterval(level) {
   return Math.max(95, 720 - (level - 1) * 55);
 }

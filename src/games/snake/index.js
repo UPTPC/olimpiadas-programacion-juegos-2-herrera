@@ -20,12 +20,17 @@ import { GRID_SIZE, createSnakeState, queueDirection, stepSnake } from './logic.
 const CELL = 28;
 const BOARD_PX = GRID_SIZE * CELL;
 
+/** Escena principal de Culebrita sobre cuadrícula neón. */
 export class SnakeScene extends Phaser.Scene {
+  /**
+   * @param {object} [hooks={}] Callbacks del HUD del modal.
+   */
   constructor(hooks = {}) {
     super('SnakeScene');
     this.hooks = hooks;
   }
 
+  /** Inicializa el tablero, la comida con pulso neón, segmentos y entradas. */
   create() {
     this.state = createSnakeState(GRID_SIZE);
     this.accumulator = 0;
@@ -59,6 +64,7 @@ export class SnakeScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
   }
 
+  /** Dibuja el fondo y la rejilla neón del tablero. */
   drawBoardGrid() {
     const g = this.add.graphics();
     g.fillStyle(0x0d0d17, 1);
@@ -75,7 +81,14 @@ export class SnakeScene extends Phaser.Scene {
     g.strokeRect(1, 1, BOARD_PX - 2, BOARD_PX - 2);
   }
 
+  /** Configura las 4 flechas del teclado, WASD, gestos swipe y D-pad virtual. */
   setupInputs() {
+    this.input.keyboard.addCapture([
+      Phaser.Input.Keyboard.KeyCodes.UP,
+      Phaser.Input.Keyboard.KeyCodes.DOWN,
+      Phaser.Input.Keyboard.KeyCodes.LEFT,
+      Phaser.Input.Keyboard.KeyCodes.RIGHT
+    ]);
     this.input.keyboard.on('keydown', (ev) => {
       initAudio();
       const key = ev.key.toLowerCase();
@@ -92,6 +105,10 @@ export class SnakeScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Encola un giro válido y reproduce sonido táctil.
+   * @param {'up' | 'down' | 'left' | 'right'} dir Dirección solicitada.
+   */
   handleTurn(dir) {
     if (this.dying || !this.state.alive) return;
     if (queueDirection(this.state, dir)) {
@@ -99,10 +116,12 @@ export class SnakeScene extends Phaser.Scene {
     }
   }
 
+  /** Convierte una coordenada de celda en píxeles centrados. */
   cellCenter(coord) {
     return coord * CELL + CELL / 2;
   }
 
+  /** Sincroniza la posición visual de la comida en pantalla. */
   syncFood() {
     if (!this.state.food) {
       this.foodRect.setVisible(false);
@@ -114,6 +133,7 @@ export class SnakeScene extends Phaser.Scene {
     );
   }
 
+  /** Actualiza la geometría y degradado de opacidad de los segmentos de la serpiente. */
   syncSegments() {
     while (this.segments.length < this.state.body.length) {
       const idx = this.segments.length;
@@ -142,6 +162,11 @@ export class SnakeScene extends Phaser.Scene {
     }
   }
 
+  /**
+   * Ejecuta la simulación a paso fijo con acumulador independiente del framerate.
+   * @param {number} _time Tiempo total de escena.
+   * @param {number} delta Delta en ms.
+   */
   update(_time, delta) {
     if (this.dying || !this.state.alive) return;
 
@@ -183,6 +208,7 @@ export class SnakeScene extends Phaser.Scene {
     }
   }
 
+  /** Dispara cámara lenta (300ms), screen shake y partículas al chocar. */
   handleDeath() {
     this.dying = true;
     const head = this.state.body[0];
@@ -204,6 +230,7 @@ export class SnakeScene extends Phaser.Scene {
     });
   }
 
+  /** Cierra la partida enviando puntuación final al controlador compartido. */
   finishGame(won) {
     completeGameOver(this, 'snake', this.state.score, this.hooks, {
       won,
@@ -211,6 +238,7 @@ export class SnakeScene extends Phaser.Scene {
     });
   }
 
+  /** Libera listeners táctiles al destruir la escena. */
   cleanup() {
     this.unbindSwipe?.();
     this.unbindSwipe = null;

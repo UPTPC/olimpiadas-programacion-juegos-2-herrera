@@ -37,6 +37,7 @@ export const MAZE_DIRS = Object.freeze({
 
 const DIR_LIST = ['up', 'left', 'down', 'right'];
 
+/** Construye la cuadrícula inicial del laberinto con muros, orbes, píldoras y spawns. */
 export function createMazeGrid() {
   const walls = [];
   const orbs = new Set();
@@ -60,6 +61,7 @@ export function createMazeGrid() {
   return { walls, orbs, powers, playerSpawn, enemySpawns };
 }
 
+/** Envuelve coordenadas horizontales para el túnel lateral del laberinto. */
 export function wrapCoord(x, y, cols = MAZE_COLS) {
   let nx = x;
   if (nx < 0) nx = cols - 1;
@@ -67,12 +69,14 @@ export function wrapCoord(x, y, cols = MAZE_COLS) {
   return { x: nx, y };
 }
 
+/** Comprueba si una celda del mapa es transitable (no contiene muro). */
 export function canWalk(walls, x, y) {
   if (y < 0 || y >= walls.length) return false;
   const wrapped = wrapCoord(x, y, walls[0].length);
   return walls[wrapped.y][wrapped.x] === 0;
 }
 
+/** Lista direcciones transitables desde `(x, y)` evitando giro inverso salvo callejón. */
 export function getValidDirections(walls, x, y, currentDirName, allowReverse = false) {
   const cur = currentDirName ? MAZE_DIRS[currentDirName] : null;
   const options = [];
