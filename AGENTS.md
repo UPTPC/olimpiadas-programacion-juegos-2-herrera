@@ -19,22 +19,25 @@ scripts/setup-pages.sh      # Aprovisiona GitHub Pages + rama `produccion` con `
 .github/                    # deploy.yml + check-pages.mjs (soporte dual GitHub Pages / Vercel)
 public/favicon.svg|ico      # Ícono local para evitar 404 en consola
 src/
-├── main.js                 # Catálogo de 6 juegos, carga dinámica import(), ciclo mount/destroy
-├── style.css               # Paleta neón (#0a0a0f, #00f0ff, #ff00aa, #ffdd00) y glassmorphism
+├── main.js                 # Catálogo de 9 juegos, modal centrado, carga dinámica import(), mount/destroy
+├── style.css               # Paleta neón (#0a0a0f, #00f0ff, #ff00aa, #ffdd00), modal y glassmorphism
 ├── shared/
 │   ├── storage.js          # localStorage: clave `arcade_${gameKey}_highscore`
 │   ├── audio.js            # Web Audio API: initAudio(), playBeep(), playNoise(), sfx.*
 │   ├── fx.js               # Texturas procedurales, partículas Phaser 3, shakeCamera(), textos flotantes
 │   ├── phaserConfig.js     # createPhaserGame() con Scale.FIT y Arcade Physics opcional
-│   └── ui.js               # createGameShell() (HUD, Volver al Hub, mute, overlay Game Over, controles touch)
+│   └── ui.js               # createGameShell() (modal HUD, Escape, bloqueo flechas, Game Over, táctil)
 └── games/
-    ├── registry.js         # Metadatos y dynamic imports de los 6 juegos
+    ├── registry.js         # Metadatos y dynamic imports de los 9 juegos
     ├── snake/              # Culebrita: index.js (escena) + logic.js (grid puro)
     ├── tetris/             # Tetris: index.js (escena) + logic.js (matriz 10x20, rotación, líneas)
     ├── plane/              # Avión: index.js (shooter vertical, pooling, power-ups) + logic.js
-    ├── car/                # Carro: index.js (3 carriles, tráfico, near-miss) + logic.js
+    ├── car/                # Carro: index.js (3 carriles, turbo/freno, near-miss) + logic.js
     ├── maze/               # Laberinto: index.js (tilemap, chase/frightened) + logic.js
-    └── reflex/             # Reflejos: index.js (spawns con tween, 3 vidas, combos) + logic.js
+    ├── reflex/             # Reflejos: index.js (spawns con tween, retícula flechas) + logic.js
+    ├── breakout/           # Rompebloques: index.js (ladrillos, multibola, bomba) + logic.js
+    ├── cross/              # Cruce Neón: index.js (autopistas y ríos de plasma) + logic.js
+    └── hockey/             # Hockey Neón: index.js (air hockey, IA por rondas) + logic.js
 tests/                      # Pruebas unitarias nativas con `node --test`
 ```
 
