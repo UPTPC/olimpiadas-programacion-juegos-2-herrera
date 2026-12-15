@@ -6,15 +6,16 @@
 import Phaser from 'phaser';
 
 /**
- * Crea una instancia de Phaser.Game optimizada para el contenedor del Hub.
- * @param {object} opts
- * @param {HTMLElement} opts.parent
- * @param {number} opts.width
- * @param {number} opts.height
- * @param {Phaser.Scene | typeof Phaser.Scene | Array} opts.scene
- * @param {boolean} [opts.physics=false]
- * @param {string} [opts.backgroundColor='#0a0a0f']
- * @returns {Phaser.Game}
+ * Crea una instancia de Phaser.Game optimizada para el contenedor modal del Hub.
+ * Mantiene proporción nítida mediante `Phaser.Scale.FIT` y captura global de teclado.
+ * @param {object} opts Opciones de configuración de la instancia.
+ * @param {HTMLElement} opts.parent Nodo DOM donde se inserta el canvas.
+ * @param {number} opts.width Ancho lógico del juego en píxeles.
+ * @param {number} opts.height Alto lógico del juego en píxeles.
+ * @param {Phaser.Scene | typeof Phaser.Scene | Array} opts.scene Escena inicial.
+ * @param {boolean} [opts.physics=false] Activa el motor Arcade Physics sin gravedad por defecto.
+ * @param {string} [opts.backgroundColor='#0a0a0f'] Color de fondo del lienzo.
+ * @returns {Phaser.Game} Instancia lista para ejecutarse dentro del modal.
  */
 export function createPhaserGame({
   parent,
@@ -34,6 +35,11 @@ export function createPhaserGame({
     banner: false,
     audio: {
       noAudio: true // El audio procedural vive en src/shared/audio.js
+    },
+    input: {
+      keyboard: {
+        target: typeof window !== 'undefined' ? window : undefined
+      }
     },
     scale: {
       mode: Phaser.Scale.FIT,

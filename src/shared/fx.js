@@ -6,6 +6,7 @@
 import { sfx } from './audio.js';
 import { saveHighScore } from './storage.js';
 
+/** Paleta neón compartida por todas las escenas Phaser 3 del Arcade Kit. */
 export const PALETTE = Object.freeze({
   bg: 0x0a0a0f,
   cyan: 0x00f0ff,
