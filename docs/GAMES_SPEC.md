@@ -26,9 +26,9 @@ Resumen compacto de reglas, dimensiones de escena y controles para cada juego en
 
 ## 4. Carro (`car`)
 - **Canvas:** 480×680, carretera de 3 carriles con líneas animadas por velocidad progresiva.
-- **Mecánica:** Cambio de carril suavizado (lerp/tween), tráfico enemigo con velocidades variables, monedas coleccionables.
+- **Mecánica:** Cambio de carril suavizado (lerp/tween), turbo (`↑`) con llama de escape y puntuación acelerada, freno táctico (`↓`), tráfico enemigo con velocidades variables y monedas coleccionables.
 - **Adictivo:** Detección **Near Miss** (pasar muy cerca sin chocar) otorga +25 pts, popup `"¡ROCE +25!"` y sonido propio.
-- **Controles:** ←/→, A/D, tap izquierda/derecha o swipe.
+- **Controles:** ←/→ cambiar carril, ↑ turbo, ↓ freno, A/D/W/S, swipe o D-pad táctil.
 - **Clave récord:** `arcade_car_highscore`.
 
 ## 5. Laberinto (`maze`)
@@ -42,5 +42,23 @@ Resumen compacto de reglas, dimensiones de escena y controles para cada juego en
 - **Canvas:** 600×520.
 - **Mecánica:** Spawns aleatorios de objetivos (`Circle` / `Rectangle` neón, ocasionalmente objetivo dorado bonus). Cada objetivo aparece con tween de escala y se encoge antes de expirar. Fallar o dejar expirar resta 1 vida (3 vidas totales).
 - **Adictivo:** Racha/combo multiplicador, intervalo entre spawns decreciente hasta ritmo frenético.
-- **Controles:** Clic de ratón o tap táctil directo sobre los objetivos.
+- **Controles:** Clic de ratón, tap táctil directo o retícula neón dirigida con ↑/↓/←/→ + Espacio/Enter.
 - **Clave récord:** `arcade_reflex_highscore`.
+
+## 7. Rompebloques (`breakout`)
+- **Canvas:** 560×640.
+- **Mecánica:** Muros procedurales de bloques (`normal`, `armor`, `crystal`, `bomb` en cadena), sub-pasos de física determinista, multi-bola, expansor de paleta, bola de plasma perforante y cañones láser.
+- **Controles:** ←/→ mover paleta, ↑ lanzar / Pulso Neón de potencia, ↓ Imán para capturar bola y atraer cápsulas, o ratón/touch.
+- **Clave récord:** `arcade_breakout_highscore`.
+
+## 8. Cruce Neón (`cross`)
+- **Canvas:** 520×600 (13 columnas, desplazamiento infinito por sectores).
+- **Mecánica:** Salto en cuadrícula entre zonas seguras, autopistas cibernéticas con tráfico envolvente y ríos de plasma con plataformas flotantes móviles. Incluye fragmentos de datos (+35) y escudo protector.
+- **Controles:** Flechas ↑/↓/←/→, WASD, swipe o D-pad táctil.
+- **Clave récord:** `arcade_cross_highscore`.
+
+## 9. Hockey Neón (`hockey`)
+- **Canvas:** 480×680.
+- **Mecánica:** Air hockey futurista contra IA adaptativa por rondas (primero a 3 goles por ronda, 5 vidas de torneo). Disco con estela de color reactiva a la velocidad y orbes centrales (`Paleta XL`, `Barrera Láser`, `Golpe Turbo`).
+- **Controles:** Flechas ↑/↓/←/→ para moverse libremente por tu mitad de pista, Espacio para impulso/remate, drag con ratón/touch o D-pad.
+- **Clave récord:** `arcade_hockey_highscore`.
