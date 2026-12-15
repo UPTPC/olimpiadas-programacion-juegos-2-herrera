@@ -41,9 +41,9 @@ export const GAMES_CATALOG = [
     title: 'Carro',
     icon: '🏎️',
     tag: 'Fase 2 • Carreras',
-    description: 'Cambia entre 3 carriles a toda velocidad, recoge monedas y gana puntos extra por near miss.',
-    controlsHint: '← → / A D / Tap izq. o der.',
-    touchMode: 'lanes',
+    description: 'Cambia entre 3 carriles a toda velocidad, activa turbo o freno, recoge monedas y logra near miss.',
+    controlsHint: '← → carril • ↑ turbo • ↓ freno',
+    touchMode: 'dpad',
     accent: '#ffdd00',
     load: () => import('./car/index.js')
   },
