@@ -1,40 +1,51 @@
 /**
- * @file HUD reutilizable, overlay de Game Over con banner de récord
- * y controles táctiles compartidos para todos los juegos del kit.
+ * @file HUD reutilizable dentro del modal centrado, overlay de Game Over con banner
+ * de récord, gestión de foco/teclado (flechas sin scroll + Escape) y controles táctiles.
  */
 
 import { initAudio, isMuted, sfx, toggleMute } from './audio.js';
 import { getHighScore } from './storage.js';
 
+const SCROLL_LOCK_CODES = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space']);
+const SCROLL_LOCK_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ']);
+
 /**
- * Crea la interfaz envolvente del juego activo (HUD + mount + touch + overlay).
- * @param {HTMLElement} hostEl
- * @param {object} meta
- * @param {string} meta.id
- * @param {string} meta.title
- * @param {string} meta.icon
- * @param {string} meta.controlsHint
- * @param {string} [meta.touchMode='none']
- * @param {object} callbacks
- * @param {() => void} callbacks.onExit
- * @param {() => void} callbacks.onRestart
- * @returns {object} Controlador de UI y hooks para pasar al juego.
+ * Detecta si conviene mostrar controles táctiles por defecto (pantalla táctil o móvil).
+ * @returns {boolean}
+ */
+function shouldShowTouchByDefault() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
+}
+
+/**
+ * Crea la interfaz envolvente del juego activo dentro del modal centrado
+ * (HUD + mount de Phaser + barra táctil opcional + overlay de Game Over).
+ * @param {HTMLElement} hostEl Contenedor modal donde se monta la interfaz.
+ * @param {object} meta Metadatos del catálogo del juego.
+ * @param {string} meta.id Identificador único del juego.
+ * @param {string} meta.title Título visible del juego.
+ * @param {string} meta.icon Emoji o ícono del juego.
+ * @param {string} meta.controlsHint Texto resumido de controles.
+ * @param {string} [meta.touchMode='none'] Modo de botonera táctil ('dpad'|'tetris'|'lanes'|'shooter'|'breakout'|'none').
+ * @param {object} callbacks Acciones de navegación del Hub.
+ * @param {() => void} callbacks.onExit Callback para cerrar el modal y volver al Hub.
+ * @param {() => void} callbacks.onRestart Callback para reiniciar la partida actual.
+ * @returns {object} Controlador de UI (`mountEl`, `hooks`, `resetHud`, `destroy`).
  */
 export function createGameShell(hostEl, meta, { onExit, onRestart }) {
   hostEl.innerHTML = '';
 
   const shell = document.createElement('section');
-  shell.className = 'game-shell';
+  shell.className = 'game-shell glass-panel';
+  shell.setAttribute('tabindex', '-1');
   shell.innerHTML = `
     <header class="game-hud glass-panel">
       <div class="hud-left">
-        <button type="button" class="btn-neon btn-back" data-action="back">
-          ← Volver al Hub
-        </button>
         <div class="hud-title">
           <span class="hud-icon" aria-hidden="true">${meta.icon}</span>
           <div>
-            <h2>${meta.title}</h2>
+            <h2 id="game-modal-title">${meta.title}</h2>
             <p class="hud-hint">${meta.controlsHint}</p>
           </div>
         </div>
@@ -53,8 +64,33 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
           <span class="metric-label" data-hud="extra-label">ESTADO</span>
           <strong class="metric-value" data-hud="extra-value">-</strong>
         </div>
-        <button type="button" class="btn-icon" data-action="mute" aria-label="Alternar sonido">
+        <button
+          type="button"
+          class="btn-icon"
+          data-action="touch-toggle"
+          title="Mostrar u ocultar controles en pantalla"
+          aria-label="Alternar controles en pantalla"
+          hidden
+        >
+          🎮
+        </button>
+        <button
+          type="button"
+          class="btn-icon"
+          data-action="mute"
+          title="Activar o silenciar sonido"
+          aria-label="Alternar sonido"
+        >
           ${isMuted() ? '🔇' : '🔊'}
+        </button>
+        <button
+          type="button"
+          class="btn-icon btn-close"
+          data-action="back"
+          title="Cerrar juego (Esc)"
+          aria-label="Cerrar juego y volver al Hub"
+        >
+          ✕
         </button>
       </div>
     </header>
@@ -103,11 +139,32 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
   const finalScoreEl = shell.querySelector('[data-final-score]');
   const finalBestEl = shell.querySelector('[data-final-best]');
   const muteBtn = shell.querySelector('[data-action="mute"]');
+  const touchToggleBtn = shell.querySelector('[data-action="touch-toggle"]');
   const touchBar = shell.querySelector('[data-touch-bar]');
 
   let currentBest = getHighScore(meta.id);
   let virtualActionHandler = null;
   let overlayTimer = null;
+  let touchVisible = shouldShowTouchByDefault();
+
+  /** Enfoca el diálogo modal sin desplazar la vista para capturar teclado al instante. */
+  const focusModal = () => {
+    if (document.activeElement instanceof HTMLElement && document.activeElement !== shell) {
+      document.activeElement.blur();
+    }
+    shell.focus({ preventScroll: true });
+  };
+
+  /** Sincroniza visibilidad de controles en pantalla y notifica a Phaser si cambió el alto disponible. */
+  const syncTouchVisibility = (triggerResize = false) => {
+    const hasButtons = Boolean(touchBar.dataset.mode);
+    touchToggleBtn.hidden = !hasButtons;
+    touchBar.hidden = !hasButtons || !touchVisible;
+    touchToggleBtn.classList.toggle('is-active', hasButtons && touchVisible);
+    if (triggerResize) {
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
+  };
 
   const handleBack = () => {
     initAudio();
@@ -123,6 +180,7 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
     overlayEl.hidden = true;
     newRecordEl.hidden = true;
     scoreEl.textContent = '0';
+    focusModal();
     onRestart();
   };
 
@@ -133,29 +191,51 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
     handleRestart();
   });
 
+  touchToggleBtn.addEventListener('click', (e) => {
+    e.currentTarget.blur();
+    initAudio();
+    sfx.click();
+    touchVisible = !touchVisible;
+    syncTouchVisibility(true);
+    focusModal();
+  });
+
   muteBtn.addEventListener('click', (e) => {
     e.currentTarget.blur();
     initAudio();
     const next = toggleMute();
     muteBtn.textContent = next ? '🔇' : '🔊';
     if (!next) sfx.click();
+    focusModal();
   });
 
-  if (document.activeElement instanceof HTMLElement) {
-    document.activeElement.blur();
-  }
-
-  const preventScrollKeys = (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+  /**
+   * Evita que flechas y Espacio desplacen la página o pulsen botones del HUD durante el juego,
+   * y permite cerrar el modal con la tecla Escape.
+   * @param {KeyboardEvent} e
+   */
+  const onModalKeyDown = (e) => {
+    if (e.code === 'Escape' || e.key === 'Escape') {
       e.preventDefault();
+      handleBack();
+      return;
+    }
+
+    if (SCROLL_LOCK_CODES.has(e.code) || SCROLL_LOCK_KEYS.has(e.key)) {
+      e.preventDefault();
+      if (overlayEl.hidden && document.activeElement instanceof HTMLButtonElement) {
+        focusModal();
+      }
     }
   };
-  window.addEventListener('keydown', preventScrollKeys);
+  window.addEventListener('keydown', onModalKeyDown, { capture: true });
 
   renderTouchPad(touchBar, meta.touchMode, (action) => {
     initAudio();
     virtualActionHandler?.(action);
   });
+  syncTouchVisibility(false);
+  focusModal();
 
   const hooks = {
     onScore(nextScore) {
@@ -203,16 +283,23 @@ export function createGameShell(hostEl, meta, { onExit, onRestart }) {
       scoreEl.textContent = '0';
       currentBest = getHighScore(meta.id);
       bestEl.textContent = String(currentBest);
+      focusModal();
     },
     destroy() {
       clearTimeout(overlayTimer);
-      window.removeEventListener('keydown', preventScrollKeys);
+      window.removeEventListener('keydown', onModalKeyDown, { capture: true });
       virtualActionHandler = null;
       hostEl.innerHTML = '';
     }
   };
 }
 
+/**
+ * Construye los botones táctiles virtuales según el modo de control del juego.
+ * @param {HTMLElement} container Elemento contenedor de la barra táctil.
+ * @param {string} mode Modo de entrada ('dpad'|'tetris'|'lanes'|'shooter'|'breakout'|'none').
+ * @param {(action: string) => void} emit Función emisora de acción virtual.
+ */
 function renderTouchPad(container, mode, emit) {
   const layouts = {
     dpad: [
@@ -233,14 +320,23 @@ function renderTouchPad(container, mode, emit) {
       { action: 'right', label: 'Carril Der. ▶' }
     ],
     shooter: [
-      { action: 'left', label: '◀ Mover' },
+      { action: 'left', label: '◀' },
+      { action: 'up', label: '▲' },
       { action: 'fire', label: '⚡ Disparo' },
-      { action: 'right', label: 'Mover ▶' }
+      { action: 'down', label: '▼' },
+      { action: 'right', label: '▶' }
+    ],
+    breakout: [
+      { action: 'left', label: '◀' },
+      { action: 'up', label: '▲ Pulso' },
+      { action: 'down', label: '▼ Imán' },
+      { action: 'right', label: '▶' }
     ]
   };
 
   const buttons = layouts[mode];
   if (!buttons) {
+    delete container.dataset.mode;
     container.hidden = true;
     return;
   }
