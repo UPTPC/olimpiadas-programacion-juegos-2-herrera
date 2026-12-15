@@ -52,7 +52,15 @@
       </footer>
     </main>
 
-    <main id="game-view" class="game-view" hidden></main>
+    <!-- Modal centrado para cargar y jugar sin salir ni desplazarse del Hub -->
+    <div
+      id="game-view"
+      class="game-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="game-modal-title"
+      hidden
+    ></div>
 
     <script type="module" src="/src/main.js"></script>
   </body>
