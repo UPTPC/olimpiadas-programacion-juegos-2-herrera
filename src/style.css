@@ -30,6 +30,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Bloquea el scroll del Hub mientras el modal de juego está abierto */
+body.modal-open {
+  overflow: hidden;
+}
+
 .bg-grid {
   position: fixed;
   inset: 0;
@@ -158,13 +163,15 @@ body {
   justify-content: space-between;
   gap: 16px;
   padding: 22px;
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--card-accent, var(--cyan)) 26%, transparent);
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .game-card:hover {
-  transform: scale(1.02);
-  border-color: rgba(0, 240, 255, 0.8);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+  transform: translateY(-2px) scale(1.015);
+  border-color: color-mix(in srgb, var(--card-accent, var(--cyan)) 82%, white);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--card-accent, var(--cyan)) 34%, transparent);
 }
 
 .card-top {
@@ -181,8 +188,8 @@ body {
   display: grid;
   place-items: center;
   font-size: 1.8rem;
-  background: rgba(0, 240, 255, 0.08);
-  border: 1px solid rgba(0, 240, 255, 0.25);
+  background: color-mix(in srgb, var(--card-accent, var(--cyan)) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-accent, var(--cyan)) 36%, transparent);
 }
 
 .card-tag {
@@ -284,6 +291,31 @@ body {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text);
   font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.btn-icon:hover {
+  background: rgba(0, 240, 255, 0.14);
+  border-color: var(--cyan);
+}
+
+.btn-icon.is-active {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: var(--cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+}
+
+.btn-close {
+  border-color: rgba(255, 0, 170, 0.48);
+  background: rgba(255, 0, 170, 0.12);
+}
+
+.btn-close:hover {
+  background: rgba(255, 59, 92, 0.26);
+  border-color: #ff3b5c;
+  box-shadow: 0 0 14px rgba(255, 59, 92, 0.35);
 }
 
 .hub-footer {
@@ -296,20 +328,51 @@ body {
   padding-top: 4px;
 }
 
-/* Vista activa de juego */
-.game-view {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  padding: 14px;
+/* Modal centrado para el juego activo */
+.game-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 2vh, 20px);
+  background: rgba(6, 7, 14, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.game-modal-backdrop[hidden] {
+  display: none;
 }
 
 .game-shell {
-  max-width: 980px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  width: min(96vw, 960px);
+  height: min(94dvh, 840px);
+  max-height: 94dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, rgba(16, 18, 30, 0.95), rgba(10, 10, 16, 0.97));
+  border: 1px solid rgba(0, 240, 255, 0.38);
+  box-shadow:
+    0 0 42px rgba(0, 240, 255, 0.22),
+    0 0 80px rgba(255, 0, 170, 0.14);
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+}
+
+@keyframes modalPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .game-hud {
@@ -317,8 +380,8 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 14px;
 }
 
 .hud-left,
@@ -326,18 +389,18 @@ body {
 .hud-title {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .hud-icon {
-  font-size: 1.7rem;
+  font-size: 1.65rem;
 }
 
 .hud-title h2 {
   margin: 0;
   font-family: 'Rajdhani', sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.32rem;
   line-height: 1.1;
 }
 
@@ -349,23 +412,29 @@ body {
 
 .game-stage {
   position: relative;
-  padding: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 10px;
   display: grid;
   place-items: center;
-  min-height: min(72vh, 680px);
   overflow: hidden;
+  background: rgba(6, 7, 13, 0.72);
 }
 
 .phaser-mount {
   width: 100%;
-  height: min(70vh, 660px);
+  height: 100%;
+  min-height: 0;
   display: grid;
   place-items: center;
+  overflow: hidden;
 }
 
 .phaser-mount canvas {
+  max-width: 100%;
+  max-height: 100%;
   border-radius: 10px;
-  box-shadow: 0 0 28px rgba(0, 240, 255, 0.14);
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.18);
   touch-action: none;
 }
 
@@ -458,11 +527,11 @@ body {
   gap: 10px;
 }
 
-/* Controles táctiles para móvil/tablet */
+/* Controles táctiles compactos para móvil/tablet o uso opcional */
 .touch-controls {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -472,27 +541,31 @@ body {
 
 .touch-controls[data-mode='dpad'] {
   display: grid;
-  grid-template-columns: repeat(3, 62px);
+  grid-template-columns: repeat(3, 52px);
   grid-template-areas:
     '. up .'
     'left down right';
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
+}
+
+.touch-controls[data-mode='dpad'][hidden] {
+  display: none;
 }
 
 .touch-btn {
   appearance: none;
   cursor: pointer;
-  min-width: 56px;
-  min-height: 48px;
-  padding: 8px 14px;
-  border-radius: 12px;
+  min-width: 50px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 10px;
   border: 1px solid rgba(0, 240, 255, 0.35);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
   font-family: 'Rajdhani', sans-serif;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.96rem;
   touch-action: manipulation;
   user-select: none;
 }
@@ -519,13 +592,27 @@ body {
   .hub-header {
     padding: 18px;
   }
+  .game-modal-backdrop {
+    padding: 6px;
+  }
+  .game-shell {
+    width: 100%;
+    height: 96dvh;
+    max-height: 96dvh;
+    padding: 10px;
+    border-radius: 16px;
+  }
   .game-hud {
-    padding: 10px 12px;
+    padding: 8px 10px;
   }
   .hud-hint {
     display: none;
   }
-  .phaser-mount {
-    height: min(58vh, 520px);
+  .metric-pill {
+    min-width: 74px;
+    padding: 6px 10px;
+  }
+  .metric-value {
+    font-size: 1.2rem;
   }
 }
